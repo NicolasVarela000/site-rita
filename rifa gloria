@@ -1,0 +1,94 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Rifa Online</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Rifa Online</h1>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const grid = document.getElementById("grid");
+    for (let i = 1; i <= 50; i++) {
+      const btn = document.createElement("button");
+      btn.innerText = i;
+      btn.onclick = () => reservar(i, btn);
+      grid.appendChild(btn);
+    }
+
+    function reservar(numero, btn) {
+      fetch(`http://localhost:8080/reservar?numero=${numero}`, {
+        method: "POST"
+      })
+      .then(res => res.text())
+      .then(data => {
+        alert(data);
+        btn.classList.add("reservado");
+      });
+    }
+  </script>
+</body>
+</html>
+
+/* style.css */
+body {
+  font-family: Arial;
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 10px;
+  padding: 20px;
+}
+
+button {
+  padding: 15px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.reservado {
+  background-color: red;
+  color: white;
+}
+
+// RifaController.java (Spring Boot)
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@CrossOrigin
+public class RifaController {
+
+    private Set<Integer> reservados = new HashSet<>();
+
+    @PostMapping("/reservar")
+    public String reservar(@RequestParam int numero) {
+        if (reservados.contains(numero)) {
+            return "Número já reservado!";
+        }
+        reservados.add(numero);
+        return "Número " + numero + " reservado com sucesso!";
+    }
+
+    @GetMapping("/numeros")
+    public Set<Integer> getReservados() {
+        return reservados;
+    }
+}
+
+// RifaApplication.java
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RifaApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(RifaApplication.class, args);
+    }
+}
